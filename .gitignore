@@ -1,0 +1,6 @@
+node_modules/
+helper/.venv/
+helper/models/
+__pycache__/
+# your own settings, prompts and designs
+private/

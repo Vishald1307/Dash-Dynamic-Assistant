@@ -1,0 +1,59 @@
+/* Ask Claude: the third choice beside Running and Earlier. It takes the whole tab, so the numbers card steps aside. */
+#cc-tabs { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#cc-tabs .seg { margin: 0; }
+#tab-claude.asking #cc { display: none; }
+#chat { display: flex; flex-direction: column; min-height: 300px; margin-bottom: 8px; border-radius: 18px; background: linear-gradient(#0000 40%, #3a2015); box-shadow: inset 0 0 0 1px #3a2a22; }
+#chat[hidden] { display: none; }
+
+#chat-start { flex: 1; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 18px 14px 8px; }
+#chat:has(#chat-log li) #chat-start { display: none; }
+#chat-start .burst { width: 56px; height: 56px; }
+#chat-start b { font-size: 21px; font-weight: 650; letter-spacing: -.3px; }
+#chat-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+#chat-ideas button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: #2b1d17; color: #ffd9c9; font: inherit; font-size: 12.5px; }
+#chat-ideas button:hover { background: #45291d; }
+
+#panel #chat-log { flex: 1; display: flex; flex-direction: column; gap: 14px; max-height: 270px; margin: 0; padding: 14px 14px 6px; overflow-y: auto; list-style: none; }
+#panel #chat-log:empty { display: none; }
+/* #panel li is a one-line row in the other tabs; here it is a block of text. */
+#panel #chat-log li { display: block; flex: none; min-height: 0; margin: 0; border: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#panel #chat-log .chat-user { align-self: flex-end; max-width: 82%; padding: 7px 12px; border-radius: 15px 15px 4px 15px; background: #e8835f; color: #1a0f0a; }
+#panel #chat-log .chat-bot { position: relative; align-self: stretch; padding: 0 0 0 28px; background: none; }
+.chat-bot > .burst { position: absolute; left: 0; top: 1px; width: 19px; height: 19px; }
+.chat-bot.wait { color: #cdb8ae; }
+.chat-bot.wait > .burst { animation: burst 2.4s linear infinite; }
+#chat ::-webkit-scrollbar { width: 6px; height: 6px; } #chat ::-webkit-scrollbar-thumb { border-radius: 3px; background: #ffffff2e; } #chat ::-webkit-scrollbar-track { background: none; }
+@keyframes burst { to { rotate: 360deg; } }
+.chat-bot code { padding: 1px 5px; border-radius: 5px; background: #ffffff1a; font: 12.5px/1.45 "Cascadia Mono", Consolas, monospace; }
+.chat-bot pre { margin: 6px 0; padding: 9px 11px; overflow-x: auto; border-radius: 10px; background: #0b0b0d; font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace; white-space: pre; }
+.chat-copy { display: block; min-height: 26px; margin: 3px 0 0 -8px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: #cdb8ae; font: inherit; font-size: 12px; }
+.chat-copy:hover { background: #ffffff14; color: #fff; }
+
+#chat-box { display: flex; align-items: flex-end; gap: 6px; margin: 8px 8px 6px; padding: 5px 5px 5px 13px; border-radius: 16px; background: #120d0b; box-shadow: inset 0 0 0 1px #5a3a2c; }
+#chat-box:focus-within { box-shadow: inset 0 0 0 1.5px #e8835f; }
+#chat-input { flex: 1; min-width: 0; max-height: 104px; padding: 7px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: none; color: #fff; font: inherit; font-size: 14px; line-height: 1.4; }
+#chat-input::placeholder { color: #cdb8ae; }
+#chat-send { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #e8835f; color: #1a0f0a; transition: scale .12s; }
+#chat-send:hover { background: #ff9d78; }
+#chat-send:active { scale: .94; }
+#chat-send:disabled { background: #4a3228; color: #a58b7f; }
+#chat-pick { padding: 0 8px 8px; }
+#pick-open, .pmenu button { border: 0; background: none; color: #fff; font: inherit; }
+#pick-open { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 9px; border-radius: 9px; font-size: 13px; }
+#pick-open b { font-weight: 600; }
+#pick-open span, #effort-now { color: #cdb8ae; }
+#pick-open::after, .pmenu .more::after { content: ""; flex: none; width: 5px; height: 5px; border: solid #cdb8ae; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+#pick-open::after { margin: -3px 2px 0; }
+#pick-open:hover, #pick-open:has(+ :popover-open) { background: #ffffff14; }
+/* Menus sit in the page's top layer, so the panel cannot clip them, next to the button that opened them. */
+.pmenu { min-width: 172px; margin: 5px 0; padding: 4px; border: 1px solid #4a3227; border-radius: 13px; background: #1b120e; box-shadow: 0 8px 24px #000a; inset: auto; position-area: top span-right; }
+.pmenu.side { min-width: 132px; margin: 0 7px; position-area: right span-top; }
+.pmenu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 0 10px; border-radius: 9px; font-size: 13px; text-align: left; }
+.pmenu button:hover, .pmenu button:focus-visible, .pmenu .more:has(~ #pick-more:popover-open):not(:has(#effort-now)), .pmenu .more:has(#effort-now):has(~ #pick-effort:popover-open) { background: #3d2519; outline: 0; }
+.pmenu [aria-checked="true"]::after { content: ""; width: 5px; height: 10px; margin: -3px 3px 0 auto; border: solid #e8835f; border-width: 0 2px 2px 0; rotate: 45deg; }
+.pmenu .more::after { margin-left: auto; rotate: -45deg; }
+#effort-now { margin-left: auto; }
+.pmenu .more:has(#effort-now)::after { margin-left: 0; }
+.pmenu hr { margin: 4px 8px; border: 0; border-top: 1px solid #ffffff1a; }
+#chat .field-err { margin: 0 14px 10px; }
+@media (prefers-reduced-motion: reduce) { .chat-bot.wait > .burst { animation: none; } }

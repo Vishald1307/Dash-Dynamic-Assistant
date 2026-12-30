@@ -1,0 +1,13 @@
+{
+  "name": "dash",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "node -e \"fetch('http://127.0.0.1:47800/event',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:'Claude finished',body:'dash: scaffold done, ready for review',kind:'done'})}).then(r=>console.log(r.status))\""
+  },
+  "devDependencies": {
+    "electron": "^45.2.0"
+  }
+}

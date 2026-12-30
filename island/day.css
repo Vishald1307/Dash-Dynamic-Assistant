@@ -1,0 +1,72 @@
+/* Work tab (data-tab "day"): a blue card for the next meeting, a light one for standup, and the local stack as a map. */
+#day-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.day-card { display: flex; flex-direction: column; min-width: 0; min-height: 116px; box-sizing: border-box; padding: 10px 14px; border-radius: 17px; color: #101317; }
+.day-card > span { font-size: 12.5px; line-height: 1.4; }
+#next-card { background: #5ea6ff; }
+#next-card.none { background: #1b2a3d; color: #cfe2fb; }
+#next-when, #next-left, .day-meet b, #cal-foot { font-variant-numeric: tabular-nums; }
+#next-left { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+#next-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#next-card.none #next-title { white-space: normal; }
+#standup-card { background: #f5f0e4; }
+#standup-card > b { font-size: 15px; font-weight: 650; }
+#standup-status { margin-top: 2px; }
+.day-act { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 6px; }
+.day-act button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: #121315; color: #fff; font: inherit; font-weight: 600; white-space: nowrap; }
+.day-act button:hover { background: #2c2f34; }
+.day-act button:active { transform: scale(.97); }
+.day-act button:disabled { opacity: .55; }
+.day-card button:focus-visible { outline: 2px solid #121315; outline-offset: 2px; }
+#standup-now { padding: 0 11px; }
+#standup-edit { padding: 0 6px; background: none; color: #3b3a35; }
+#standup-edit:hover { background: rgba(0, 0, 0, .08); }
+
+#standup-box { margin-top: 8px; }
+#standup-notes { display: block; line-height: 1.45; }
+#standup-notes::-webkit-scrollbar { width: 6px; }
+#standup-notes::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, .18); }
+#standup-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+#standup-bar .stage { justify-content: center; }
+
+#meetings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; margin-top: 4px; }
+#meetings:empty { display: none; }
+.day-meet { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 28px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--fg); font: inherit; text-align: left; }
+.day-meet:hover { background: var(--surface-2); }
+.day-meet b { flex: none; font-weight: 600; color: #8fc1ff; }
+.day-meet span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cal-foot { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-top: 2px; padding-left: 8px; font-size: 12px; color: var(--muted); }
+#cal-state { display: flex; align-items: center; gap: 2px; text-align: right; }
+#cal-state.bad { color: #ff8f84; }
+#cal-state .btn:disabled { opacity: .4; }
+
+#panel #tab-day h4 { margin: 2px 0 6px; }
+#gh-head { display: flex; align-items: center; gap: 4px; margin: 14px 0 6px; }
+#panel #tab-day #gh-head h4 { margin: 0 8px 0 0; }
+#gh-count { flex: 1; min-width: 0; padding-right: 4px; font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.gh-go { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--surface-2); color: var(--fg); }
+.gh-go:disabled { opacity: .35; }
+#gh-again { min-height: 28px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--surface-2); color: var(--fg); font: inherit; font-size: 12px; font-weight: 600; }
+.gh-go:not(:disabled):hover, #gh-again:hover { background: #34343a; }
+#gh-graph { display: grid; grid-template: 16px repeat(7, 14px) / repeat(25, 14px); justify-content: space-between; row-gap: 4px; }
+#gh-graph[hidden] { display: none; }
+#gh-graph i { border-radius: 3px; background: #1b1e23; }
+#gh-graph span { grid-row: 1; width: 0; font-size: 12px; line-height: 14px; white-space: nowrap; color: var(--fg); }
+#gh-graph .l1 { background: #0e5a2b; } #gh-graph .l2 { background: #1d8a43; } #gh-graph .l3 { background: #35b862; } #gh-graph .l4 { background: #6ee796; }
+#stack { position: relative; height: 118px; }
+#stack svg { position: absolute; inset: 0; }
+#stack path { fill: none; stroke: #3b3f46; stroke-width: 1.5; stroke-dasharray: 3 4; }
+#stack path.on { stroke: #55d98a; stroke-dasharray: none; }
+#stack path.cut { stroke: #ff7466; }
+.node { position: absolute; display: flex; width: 126px; height: 38px; border-radius: 10px; overflow: hidden; background: #1a1c20; color: var(--muted); font-size: 12px; }
+.node-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 11px; border: 0; background: none; color: inherit; font: inherit; line-height: 1.3; text-align: left; white-space: nowrap; }
+.node-stop { flex: none; display: grid; place-items: center; width: 28px; border: 0; background: none; }
+.node-stop i { width: 9px; height: 9px; border-radius: 2px; background: #8fe3b2; }
+.node-stop:hover { background: #4a1f1c; } .node-stop:hover i { background: #ff8078; }
+.node b { font-size: 12.5px; font-weight: 600; }
+.node.on { background: #10291a; color: #8fe3b2; }
+.node.on b { color: var(--fg); }
+.node .does { color: #8fc1ff; }
+.node.on .does { color: #8fe3b2; }
+button.node-main:hover { background: #262a30; }
+.on button.node-main:hover { background: #17402a; }
+#stack[hidden], #stack-title[hidden] { display: none; }

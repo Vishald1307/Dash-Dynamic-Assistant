@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dash</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <link rel="stylesheet" href="island.css">
+  <link rel="stylesheet" href="claude.css">
+  <link rel="stylesheet" href="day.css">
+  <link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="apps.css">
+<link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body data-dock="top">
+  <!-- Icon set: line icons at 16px, currentColor. Brand marks (Claude, GitHub, Bitbucket) in their colors. -->
+  <svg class="sprite" width="0" height="0">
+    <defs>
+      <symbol id="i-claude" viewBox="0 0 24 24"><g stroke="#D97757" stroke-width="2.4" stroke-linecap="round">
+        <path d="M14 12H21M13.7 13L18.1 15.5M13 13.7L16.5 19.8M12 14V19M11 13.7L7.5 19.8M10.3 13L5.9 15.5M10 12H3M10.3 11L5.9 8.5M11 10.3L7.5 4.2M12 10V5M13 10.3L16.5 4.2M13.7 11L18.1 8.5"/></g></symbol>
+      <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+      <symbol id="i-bitbucket" viewBox="0 0 24 24"><path fill="currentColor" d="M.78 1.21a.77.77 0 0 0-.77.89l3.27 19.81c.08.5.51.87 1.02.87h15.65a.77.77 0 0 0 .77-.65l3.27-20.03a.77.77 0 0 0-.77-.89zm13.74 14.32H9.52L8.17 8.47h7.56z"/></symbol>
+      <symbol id="i-notepad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M9 11h6M9 15h4"/></g></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 10l3 2-3 2M13 15h4"/></g></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.2A9.6 9.6 0 0 1 12 4c5 0 9 4.5 10 8a13 13 0 0 1-2.2 3.4M6.6 6.6C4.3 8 2.6 10.2 2 12c1 3.5 5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></g></symbol>
+      <symbol id="i-burst" viewBox="0 0 24 24"><g fill="none" stroke="#e8835f" stroke-width="2.4" stroke-linecap="round"><path d="M14 12H21"/><path d="M13.7 13L18.1 15.5"/><path d="M13 13.7L16.5 19.8"/><path d="M12 14V19"/><path d="M11 13.7L7.5 19.8"/><path d="M10.3 13L5.9 15.5"/><path d="M10 12H3"/><path d="M10.3 11L5.9 8.5"/><path d="M11 10.3L7.5 4.2"/><path d="M12 10V5"/><path d="M13 10.3L16.5 4.2"/><path d="M13.7 11L18.1 8.5"/></g></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></g></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></g></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.700-2.900 8.300-7 10-4.100-1.700-7-5.300-7-10V6z"/><path d="m9 12 2 2 4-4"/></g></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></g></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></g></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></g></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></g></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/></g></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></g></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></g></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.4l-5.3 2.9 1.1-5.9L3.4 9.3l6-.8z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18.5 4.5l2 2"/></g></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3.2v11.6a3.3 3.3 0 1 1-1.8-2.9V7.4L9.6 9.1v8.2a3.3 3.3 0 1 1-1.8-2.9V5.5a1 1 0 0 1 .8-1l9.2-2.1a1 1 0 0 1 1.2.8z"/></symbol>
+      <symbol id="i-play-f" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12.3-7.4a1 1 0 0 0 0-1.8L8.5 3.7A1 1 0 0 0 7 4.6z"/></symbol>
+      <symbol id="i-pause-f" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4" fill="currentColor"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-fwd-f" viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 6.3v11.4a.9.9 0 0 0 1.4.8l8.3-5.7a.9.9 0 0 0 0-1.6L3.9 5.5a.9.9 0 0 0-1.4.8zm10 0v11.4a.9.9 0 0 0 1.4.8l8.3-5.7a.9.9 0 0 0 0-1.6l-8.3-5.7a.9.9 0 0 0-1.4.8z"/></symbol>
+      <symbol id="i-back-f" viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 6.3v11.4a.9.9 0 0 1-1.4.8l-8.3-5.7a.9.9 0 0 1 0-1.6l8.3-5.7a.9.9 0 0 1 1.4.8zm-10 0v11.4a.9.9 0 0 1-1.4.8l-8.3-5.7a.9.9 0 0 1 0-1.6l8.3-5.7a.9.9 0 0 1 1.4.8z"/></symbol>
+      <symbol id="i-board" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z"/></symbol>
+      <symbol id="i-pr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 8.5v7M6 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M6 15.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M18 15.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M18 15.5V9a3 3 0 0 0-3-3h-3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-apps" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></g></symbol>
+    </defs>
+  </svg>
+
+  <div id="pill" class="idle">
+    <div id="idle"><span id="idle-in"><i id="hands-dot" class="dot hands" title="Hands-free is listening" hidden></i>
+      <img id="art" alt="" hidden>
+      <span id="privacy"></span>
+      <span id="dots"></span>
+      <span id="meet" hidden><svg class="ic"><use href="#i-calendar"/></svg><b id="meet-in"></b></span>
+      <span id="usage"></span>
+      <span id="clock"></span>
+      <span id="eq" hidden><i></i><i></i><i></i><i></i></span>
+    </span></div>
+    <div id="face"><i class="eye"></i><i class="eye"></i></div>
+    <div id="ask">
+      <svg class="ic"><use href="#i-claude"/></svg>
+      <input id="ask-input" placeholder="Type a command, or hold your Wispr Flow key and speak" aria-label="Type a command" autocomplete="off" maxlength="2000">
+      <span id="ask-state"></span>
+      <i class="glow"></i>
+    </div>
+    <div id="alert">
+      <div id="icon"></div>
+      <div id="text" role="status"><b id="title"></b><span id="body"></span><span id="sub"></span></div>
+      <div id="actions"></div>
+    </div>
+    <div id="panel">
+      <nav id="tabs" aria-label="Places">
+        <button class="tab on" data-tab="claude"><svg class="ic"><use href="#i-claude"/></svg><span>Claude</span></button>
+        <button class="tab" data-tab="tasks"><svg class="ic"><use href="#i-board"/></svg><span>Tasks</span></button>
+        <button class="tab" data-tab="prs"><svg class="ic"><use href="#i-pr"/></svg><span>PRs</span></button>
+        <button class="tab" data-tab="day"><svg class="ic"><use href="#i-notepad"/></svg><span>Work</span></button>
+        <button class="tab" data-tab="apps"><svg class="ic"><use href="#i-apps"/></svg><span>Apps</span></button>
+        <button class="tab" data-tab="voice"><svg class="ic"><use href="#i-mic"/></svg><span>Voice</span></button>
+        <button class="tab" data-tab="notes"><svg class="ic"><use href="#i-clip"/></svg><span>Notes</span></button>
+        <button class="tab" data-tab="music"><svg class="ic"><use href="#i-note"/></svg><span>Music</span></button>
+      </nav>
+      <div id="view">
+      <section id="tab-claude">
+        <div id="cc">
+          <div id="cc-live">
+            <div class="cc-scene"><svg id="cc-logo" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 12H21"/><path d="M13.7 13L18.1 15.5"/><path d="M13 13.7L16.5 19.8"/><path d="M12 14V19"/><path d="M11 13.7L7.5 19.8"/><path d="M10.3 13L5.9 15.5"/><path d="M10 12H3"/><path d="M10.3 11L5.9 8.5"/><path d="M11 10.3L7.5 4.2"/><path d="M12 10V5"/><path d="M13 10.3L16.5 4.2"/><path d="M13.7 11L18.1 8.5"/></svg><span class="cc-side"><span id="cc-state"></span><span class="cc-code"><i></i><i></i><i></i></span></span></div>
+            <div id="cc-segs" aria-hidden="true"></div>
+            <b id="cc-name"></b><span id="cc-step"></span><span id="cc-model"></span>
+          </div>
+          <div id="cc-graph"><div class="cc-head"><span>Last 12 hours</span><span id="cc-total"></span></div><div id="cc-cols" role="img"></div><div class="cc-head" id="cc-axis"><span></span><span>now</span></div></div>
+          <div id="cc-meters"></div>
+        </div>
+        <div id="cc-tabs">
+          <div class="seg" role="group" aria-label="Which chats"><button id="chats-now" aria-pressed="true">Running</button><button id="chats-old" aria-pressed="false">Earlier</button><button id="chats-ask" aria-pressed="false">Ask Claude</button></div>
+          <button class="btn" id="chat-clear" title="Delete all messages in this chat" hidden>Clear chat</button>
+        </div>
+        <ul id="sessions"></ul>
+        <ul id="earlier" hidden></ul>
+        <div id="chat" hidden>
+          <div id="chat-start">
+            <svg class="burst" aria-hidden="true"><use href="#i-burst"/></svg>
+            <b>What do you need?</b>
+            <div id="chat-ideas"><button data-start="Explain this:">Explain what I copied</button><button data-start="Make this clear and short:">Rewrite what I copied</button><button data-start="Reply to this message:">Reply to what I copied</button></div>
+          </div>
+          <ul id="chat-log" role="log" aria-label="Chat with Claude"></ul>
+          <div id="chat-box">
+            <textarea id="chat-input" rows="1" placeholder="Ask anything" aria-label="Ask Claude" maxlength="8000"></textarea>
+            <button id="chat-send" title="Send (Enter). Shift+Enter makes a new line" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
+          </div>
+          <div id="chat-pick">
+            <button id="pick-open" popovertarget="pick-menu" aria-haspopup="menu" title="Model and effort"><b></b><span></span></button>
+            <div id="pick-menu" class="pmenu" popover role="menu" aria-label="Model and effort">
+              <button role="menuitemradio" data-model="fable">Fable</button>
+              <button role="menuitemradio" data-model="opus">Opus</button>
+              <button role="menuitemradio" data-model="sonnet">Sonnet</button>
+              <button role="menuitemradio" data-model="haiku">Haiku</button>
+              <hr>
+              <button role="menuitem" class="more" popovertarget="pick-more" aria-haspopup="menu">More models</button>
+              <button role="menuitem" class="more" popovertarget="pick-effort" aria-haspopup="menu">Effort<span id="effort-now"></span></button>
+              <div id="pick-more" class="pmenu side" popover role="menu" aria-label="More models">
+                <button role="menuitemradio" data-model="claude-opus-5">Opus 5</button>
+                <button role="menuitemradio" data-model="claude-opus-4-8">Opus 4.8</button>
+                <button role="menuitemradio" data-model="claude-opus-4-6">Opus 4.6</button>
+                <button role="menuitemradio" data-model="claude-sonnet-5">Sonnet 5</button>
+                <button role="menuitemradio" data-model="claude-sonnet-4-6">Sonnet 4.6</button>
+                <button role="menuitemradio" data-model="claude-haiku-4-5">Haiku 4.5</button>
+              </div>
+              <div id="pick-effort" class="pmenu side" popover role="menu" aria-label="Effort">
+                <button role="menuitemradio" data-effort="low">Low</button>
+                <button role="menuitemradio" data-effort="medium">Medium</button>
+                <button role="menuitemradio" data-effort="high">High</button>
+                <button role="menuitemradio" data-effort="xhigh">Extra high</button>
+                <button role="menuitemradio" data-effort="max">Max</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="tab-tasks" hidden>
+        <input id="task-input" placeholder="Add a task, press Enter" aria-label="New task" maxlength="200" autocomplete="off">
+        <div id="hint" role="status"></div>
+        <div id="lanes"></div>
+      </section>
+      <section id="tab-prs" hidden>
+        <div id="prs-head"><span id="prs-sum"></span><span class="meta" id="prs-when" role="status"></span><button class="btn" id="prs-refresh" title="Find PRs from your Claude chats of the last 14 days and check where each one is">Refresh</button></div>
+        <div id="prs-blocked" class="note-err" hidden></div>
+        <ul id="prs"></ul>
+      </section>
+      <section id="tab-day" hidden>
+        <div id="day-cards">
+          <div id="next-card" class="day-card">
+            <span id="next-when"></span>
+            <b id="next-left"></b>
+            <span id="next-title"></span>
+          </div>
+          <div id="standup-card" class="day-card">
+            <b>Standup</b>
+            <span id="standup-status" role="status">From your commits, chats, PRs and tasks</span>
+            <div class="day-act">
+              <button id="standup-now">Write and copy</button>
+              <button id="standup-edit" aria-expanded="false" aria-controls="standup-box">Edit notes</button>
+            </div>
+          </div>
+        </div>
+        <div id="standup-box" hidden>
+          <textarea id="standup-notes" class="field" rows="5" aria-label="Standup notes" placeholder="Gather fills this from today's commits, chats, PRs and tasks"></textarea>
+          <div id="standup-bar">
+            <button class="stage" id="standup-draft">Gather</button>
+            <button class="stage" id="standup-go">Write</button>
+            <button class="stage" id="standup-copy">Copy</button>
+          </div>
+        </div>
+        <div id="meetings"></div>
+        <div id="cal-foot"><span id="cal-next" class="grow"></span><span id="cal-state"></span></div>
+        <h4 id="stack-title">Local stack <span id="stack-count" class="meta"></span></h4>
+        <div id="stack"></div>
+        <div id="gh-head"><h4>GitHub</h4><button class="gh-go" id="gh-prev" title="Earlier" aria-label="Earlier"><svg class="ic"><use href="#i-left"/></svg></button><button class="gh-go" id="gh-next" title="Later" aria-label="Later"><svg class="ic"><use href="#i-right"/></svg></button><span id="gh-count"></span><button id="gh-again">Refresh</button></div>
+        <div id="gh-graph"></div>
+      </section>
+      <section id="tab-apps" hidden>
+        <div id="app-top"><label id="app-box"><svg class="ic"><use href="#i-search"/></svg><input id="app-input" placeholder="Find any app on this laptop" aria-label="Find any app on this laptop" maxlength="60" autocomplete="off"></label></div>
+        <div id="app-found" hidden></div>
+        <div id="app-main">
+        <div id="app-cards">
+          <div id="app-last" class="day-card"><img alt=""><b id="last-name"></b><span id="last-when"></span><div class="day-act"><button id="last-open">Open</button></div></div>
+          <div id="vpn-card" class="day-card"><b>VPN</b><span id="vpn-text"></span><div class="day-act"><button id="vpn">Connect</button></div></div>
+        </div>
+        <div id="launchers">
+          <button class="tile app" data-app="slack"><span class="tile-ic"><img alt=""><b>S</b></span><span>Slack</span></button>
+          <button class="tile app" data-app="whatsapp"><span class="tile-ic"><img alt=""><b>W</b></span><span>WhatsApp</span></button>
+          <button class="tile app" data-app="chrome" data-open="Google Chrome"><span class="tile-ic"><img alt=""><b>C</b></span><span>Chrome</span></button>
+          <button class="tile app" data-app="code" data-open="Visual Studio Code"><span class="tile-ic"><img alt=""><b>V</b></span><span>VS Code</span></button>
+          <button class="tile app" data-app="asana"><span class="tile-ic"><img alt=""><b>A</b></span><span>Asana</span></button>
+          <button class="tile app" data-app="postman"><span class="tile-ic"><img alt=""><b>P</b></span><span>Postman</span></button>
+          <button class="tile app" id="grain" data-app="grain"><span class="tile-ic"><img alt=""><b>G</b></span><span>Grain</span></button>
+          <button class="tile" id="shot"><span class="tile-ic line"><svg class="ic"><use href="#i-camera"/></svg></span><span>Screenshot</span></button>
+        </div>
+        </div>
+      </section>
+      <section id="tab-voice" hidden>
+        <div id="voice-stage">
+          <i class="glow"></i>
+          <div id="voice-home">
+            <div id="voice-view" role="status">
+              <span id="voice-orb"><svg class="ic"><use href="#i-mic"/></svg></span>
+              <span id="voice-words"><b id="voice-main"></b><span id="voice-sub"></span></span>
+              <span id="voice-picks"></span>
+              <span id="voice-bars" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div id="voice-row">
+            <button class="tiny" id="voice-hands" role="switch" aria-checked="false" title="Keeps listening until you say &quot;stop listening&quot; (Ctrl+Alt+K)" aria-label="Hands-free"><i></i>Hands-free</button>
+            <button class="tiny" id="voice-wake" role="switch" aria-checked="false" title="Say &quot;Hey Dash&quot; any time, then your command" aria-label="Hey Dash"><i></i>Hey Dash</button>
+            <button class="tiny" id="voice-talk" title="Speak one command (Ctrl+Alt+J). Click again to stop" aria-label="Speak command"><svg class="ic"><use href="#i-mic"/></svg>Speak command</button>
+          </div>
+        </div>
+        <p id="voice-keys">Hold Right Ctrl to dictate in any app<button id="ask-open" title="The same commands, without speaking (Ctrl+Alt+A)" aria-label="Type a command">Type a command</button></p>
+      </section>
+      <section id="tab-notes" hidden>
+        <div id="note-side">
+          <div id="note-box">
+            <textarea id="note-input" rows="1" aria-label="Write or find a note" placeholder="Write or find"></textarea>
+            <button class="note-btn" id="clip-save" title="Save what you last copied"><svg class="ic"><use href="#i-clip"/></svg></button>
+          </div>
+          <div id="note-hint" role="status"></div>
+          <div id="note-list"></div>
+        </div>
+        <div id="note-page">
+          <div id="note-view"></div>
+          <form id="note-edit" hidden>
+            <input id="edit-name" aria-label="Name" placeholder="Name (optional)" maxlength="60" autocomplete="off">
+            <textarea id="edit-text" aria-label="Text"></textarea>
+            <div class="note-acts"><button id="edit-save">Save</button><button type="button" id="edit-cancel">Cancel</button><button type="button" id="edit-show">Show</button></div>
+          </form>
+        </div>
+      </section>
+      <section id="tab-music" hidden>
+        <div id="am">
+          <img id="am-backdrop" alt="">
+          <div id="am-inner">
+            <div id="am-art-wrap"><img id="am-art" alt=""><div id="am-art-empty"><svg class="ic"><use href="#i-note"/></svg></div></div>
+            <div id="am-meta"><b id="am-title">Not Playing</b><span id="am-artist"></span></div>
+            <div id="am-scrub">
+              <div id="am-track" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0"><i id="am-fill"></i></div>
+              <div id="am-times"><span id="am-elapsed">0:00</span><span id="am-left">-0:00</span></div>
+            </div>
+            <div id="am-controls">
+              <button class="am-btn" data-cmd="previous" aria-label="Previous"><svg class="ic"><use href="#i-back-f"/></svg></button>
+              <button class="am-btn big" data-cmd="play_pause" id="am-play" aria-label="Play or pause"><svg class="ic"><use href="#i-play-f"/></svg></button>
+              <button class="am-btn" data-cmd="next" aria-label="Next"><svg class="ic"><use href="#i-fwd-f"/></svg></button>
+            </div>
+            <span id="am-source"></span>
+          </div>
+        </div>
+      </section>
+      </div>
+      <div id="undo" role="status" hidden><span id="undo-text"></span><button class="btn" id="undo-btn">Undo</button></div>
+      <div id="base">
+      <div id="now" hidden>
+        <img id="now-art" alt="">
+        <div id="now-text"><b id="now-title"></b><span id="now-artist"></span></div>
+        <button class="btn media" data-cmd="previous" title="Previous"><svg class="ic"><use href="#i-back-f"/></svg></button>
+        <button class="btn media" data-cmd="play_pause" id="now-play" title="Play or pause"><svg class="ic"><use href="#i-play-f"/></svg></button>
+        <button class="btn media" data-cmd="next" title="Next"><svg class="ic"><use href="#i-fwd-f"/></svg></button>
+      </div>
+      <footer id="foot">
+        <button id="share-hide" aria-label="Hide Dash from screen share"><svg class="ic"><use href="#i-eye-off"/></svg><span></span></button>
+        <button id="mute" aria-label="Mute sounds"><svg class="ic"><use href="#i-sound"/></svg></button>
+        <button id="power" title="Turn Dash off (Ctrl+Alt+D turns it on and off)"><svg class="ic"><use href="#i-power"/></svg></button>
+      </footer>
+      </div>
+    </div>
+  </div>
+  <script src="island.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+/* Voice: one set of words (#voice-view) that lives in the tab and moves to the bubble when the tab is not open.
+   #pill[data-voice] is set by island.js: listening, thinking, said, or empty. */
+.glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; translate: 0 60%; transform-origin: bottom; transition: opacity .45s var(--ease-out), translate .6s var(--ease-out), scale .12s linear; background: linear-gradient(#0000 6%, #6d2f1c 62%, #e8835f); }
+#ask > .glow { background: linear-gradient(#2a120b, #8f4027); } /* words sit on all of it, so it stays darker */
+/* In the tab it is always lit. Listening lifts it, and your voice (--loud, 0 to 1) makes it taller and brighter. */
+#tab-voice .glow { opacity: .85; translate: 0 14%; }
+#pill[data-voice="listening"] .glow { opacity: 1; translate: 0 0; scale: 1 calc(.9 + .4 * var(--loud, 0)); filter: brightness(calc(.95 + .3 * var(--loud, 0))); }
+#ask > .glow, #pill[data-voice="listening"] #ask > .glow { scale: 1; filter: none; }
+#tab-voice.hands-on .glow { opacity: .9; translate: 0 8%; } /* hands-free is listening too */
+
+/* ---- the tab ---- */
+#voice-stage { position: relative; display: grid; gap: 14px; overflow: hidden; padding: 16px 16px 14px; border-radius: 18px; background: #0c0c0e; box-shadow: inset 0 0 0 1px var(--hairline); }
+#voice-home, #voice-row { position: relative; z-index: 1; min-width: 0; }
+#voice-home { min-height: 122px; }
+#voice-view { position: relative; z-index: 1; display: grid; gap: 14px; min-width: 0; }
+#voice-words { display: grid; align-content: start; gap: 4px; min-width: 0; }
+#voice-main { font-size: 28px; font-weight: 650; line-height: 1.16; letter-spacing: -.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-bottom: 3px; }
+#voice-main.long { font-size: 20px; letter-spacing: -.2px; }
+#voice-sub { font-size: 13px; line-height: 1.35; color: #d9d9d6; }
+#voice-sub:empty, #voice-home #voice-orb { display: none; }
+#voice-home #voice-words { min-height: 74px; }
+#voice-bars { display: flex; align-items: center; justify-content: space-between; height: 34px; }
+#voice-bars i { width: 4px; height: 100%; border-radius: 2px; background: #6e6e76; scale: 1 .09; transition: scale .1s linear, background-color .3s; }
+#pill[data-voice="listening"] #voice-bars i { background: #fff; }
+#voice-view:has(.pick) #voice-bars { display: none; }
+
+#voice-row { display: flex; gap: 6px; }
+.tiny { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 11px; border: 0; border-radius: 15px; background: #22120d; color: #fff; font: inherit; font-size: 12px; font-weight: 550; white-space: nowrap; }
+.tiny:hover { background: #3a2018; }
+.tiny .ic { width: 14px; height: 14px; }
+.tiny > i { position: relative; width: 24px; height: 14px; border-radius: 7px; background: #6a6a72; transition: background-color .18s; }
+.tiny > i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; transition: translate .18s var(--ease-out); }
+.tiny[aria-checked="true"] > i { background: #30a14e; }
+.tiny[aria-checked="true"] > i::after { translate: 10px 0; }
+#voice-talk { margin-left: auto; }
+#pill[data-voice="listening"] #voice-talk { background: #fff; color: #2a120b; }
+#voice-keys { display: flex; align-items: center; justify-content: space-between; margin: 6px 2px 0; font-size: 12px; color: var(--muted); }
+#ask-open { min-height: 28px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--fg); font: inherit; }
+#ask-open:hover { background: var(--surface-2); }
+
+/* ---- "Which one?" ---- */
+#voice-picks { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+#voice-picks:empty { display: none; }
+.pick { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #22120d; color: #fff; font: inherit; font-size: 13px; text-align: left; }
+.pick:hover { background: #3a2018; }
+.pick b { flex: none; color: #ffc3ab; }
+.pick span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- the bubble ---- */
+#ask:has(> #voice-view) > :not(#voice-view, .glow) { display: none; }
+#ask > .glow { display: none; }
+#ask:has(> #voice-view) > .glow { display: block; }
+#pill.ask:has(#ask > #voice-view) { height: 68px; border-radius: 34px; }
+#ask:has(> #voice-view) { padding: 0 20px 0 13px; }
+#ask > #voice-view { flex: 1; display: flex; align-items: center; gap: 13px; }
+#ask #voice-words { flex: 1; min-width: 86px; gap: 1px; }
+#ask #voice-main { display: block; font-size: 18px; line-height: 1.25; letter-spacing: -.2px; }
+#ask #voice-main, #ask #voice-sub { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+#ask #voice-bars { gap: 3px; height: 28px; }
+#ask #voice-bars i:not(:nth-child(n+17):nth-child(-n+25)) { display: none; }
+#pill:not([data-voice="listening"]) #ask #voice-bars { display: none; }
+#voice-orb { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--surface-2); color: #fff; }
+#pill[data-voice="listening"] #voice-orb { background: #fff; color: #7a341e; }
+#pill.ask[data-voice="thinking"] #voice-orb { animation: pulse 1.2s ease-in-out infinite; }
+#ask #voice-picks { flex-wrap: nowrap; }
+#pill.ask:has(#ask .pick) { width: 520px; }
+#pill.ask:has(#ask.stacked > #voice-view .pick) { width: 440px; height: calc(74px + var(--picks) * 40px); --vhalf: calc(37px + var(--picks) * 20px); }
+#ask.stacked:has(> #voice-view .pick) { align-items: flex-start; padding: 13px; }
+#ask.stacked > #voice-view:has(.pick) { flex-wrap: wrap; gap: 10px 13px; }
+#ask.stacked #voice-picks { flex: 0 0 100%; flex-direction: column; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glow, #voice-bars i, .tiny > i::after { transition: none; }
+  #pill[data-voice="listening"] .glow { scale: 1; }
+  #pill.ask[data-voice="thinking"] #voice-orb { animation: none; }
+}

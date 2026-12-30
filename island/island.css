@@ -1,0 +1,777 @@
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font: 13px "Segoe UI Variable", "Segoe UI", sans-serif;
+  color: #fff;
+  user-select: none;
+}
+
+#pill {
+  --accent: #0a84ff;
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  translate: -50% 0;
+  width: 116px;
+  height: 28px;
+  border-radius: 14px;
+  background: #000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+  overflow: hidden;
+  cursor: default;
+  /* --spring and --spring-ms come from island.js */
+  transition-property: width, height, border-radius, translate;
+  transition-duration: var(--spring-ms, 500ms);
+  transition-timing-function: var(--spring, ease-out);
+}
+
+/* Where the pill sits inside the window depends on the screen edge it is docked to (set by main).
+   .sunk = idle and not hovered: half of the pill hides behind that edge. */
+body[data-dock="free"] #pill   { top: 20px; }
+body[data-dock="bottom"] #pill { top: auto; bottom: 6px; }
+body[data-dock="left"] #pill   { left: 6px; top: 50%; translate: 0 -50%; }
+body[data-dock="right"] #pill  { left: auto; right: 6px; top: 50%; translate: 0 -50%; }
+body[data-dock="top"] #pill.sunk    { translate: -50% calc(-50% - 6px); }
+body[data-dock="bottom"] #pill.sunk { translate: -50% calc(50% + 6px); }
+body[data-dock="left"] #pill.sunk   { translate: calc(-50% - 6px) -50%; }
+body[data-dock="right"] #pill.sunk  { translate: calc(50% + 6px) -50%; }
+.sprite { position: absolute; }
+
+/* Docked left or right, the idle pill is a slim upright handle with only the status dots (sessions,
+   mic, camera). Everything else waits for hover, where the panel opens landscape as usual. */
+body[data-dock="left"] #pill.idle, body[data-dock="right"] #pill.idle { width: 20px; border-radius: 10px; }
+body[data-dock="left"] #pill.idle.hover, body[data-dock="right"] #pill.idle.hover { width: 24px; border-radius: 12px; }
+body[data-dock="left"] #idle-in, body[data-dock="right"] #idle-in { flex-direction: column; gap: 6px; }
+body[data-dock="left"] #dots, body[data-dock="right"] #dots,
+body[data-dock="left"] #privacy, body[data-dock="right"] #privacy { flex-direction: column; gap: 5px; }
+body[data-dock="left"] :is(#art, #usage, #clock, #meet, #eq),
+body[data-dock="right"] :is(#art, #usage, #clock, #meet, #eq) { display: none !important; }
+body[data-dock="left"] #dots:empty::before, body[data-dock="right"] #dots:empty::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #48484a; /* calm resting mark */
+}
+body[data-dock="left"] #dots:empty, body[data-dock="right"] #dots:empty { display: flex; }
+
+/* icons */
+.ic { width: 16px; height: 16px; flex: none; }
+.ic.sm { width: 13px; height: 13px; }
+.ic.big { width: 30px; height: 30px; }
+.ic.dim { opacity: .5; width: 14px; height: 14px; }
+#mute.off { opacity: .35; }
+.pr-summary .checked { margin-left: auto; }
+#meet { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #64aaff; }
+#meet[hidden] { display: none; }
+#meet .ic { width: 13px; height: 13px; }
+.hint-small { margin: 4px 2px 6px; font-size: 11px; opacity: .62; }
+
+/* Credits: collapsible block of limit bars */
+
+/* limit bars */
+.track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 2px; background: #30d158; }
+.track i.mid { background: #ff9f0a; }
+.track i.high { background: #ff453a; }
+#pill.idle.hover { height: 32px; border-radius: 16px; } /* width grows a little in island.js */
+#pill.alert { width: 380px; height: 84px; border-radius: 28px; }
+#pill.panel { width: 440px; border-radius: 26px; } /* height set from content by island.js */
+
+#pill[data-kind="done"]    { --accent: #30d158; }
+#pill[data-kind="waiting"] { --accent: #ff9f0a; }
+#pill[data-kind="failed"]  { --accent: #ff453a; }
+
+/* Each mode's content fades and unblurs in after the shape starts moving. */
+#idle, #alert, #panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+  transition: opacity .2s, filter .2s;
+}
+#pill.idle #idle, #pill.alert #alert, #pill.panel #panel {
+  opacity: 1;
+  filter: none;
+  pointer-events: auto;
+  transition-delay: .04s;
+}
+
+#idle {
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#idle-in { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 12px; }
+#pill.idle .dot { width: 6px; height: 6px; }
+#art { width: 18px !important; height: 18px !important; border-radius: 5px !important; }
+#usage:empty { display: none; }
+#clock { font-weight: 600; letter-spacing: .3px; }
+#dots { display: flex; gap: 4px; }
+#dots:empty { display: none; }
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8e8e93;
+}
+.dot.working { background: #0a84ff; }
+/* Loops run only in the view that is on screen; hidden views cost nothing. */
+#pill.idle #dots .dot.working, #pill.panel #sessions .dot.working { animation: pulse 1.2s ease-in-out infinite; }
+.dot.waiting { background: #ff9f0a; }
+.dot.done    { background: #30d158; }
+.dot.failed  { background: #ff453a; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+#pill.ask { width: 440px; height: 52px; border-radius: 26px; }
+
+/* Dragging: the pill springs into a small black circle with two soft, rounded-square eyes.
+   --lx/--ly (set by island.js) shift the eyes toward where you are dragging. */
+#pill.drag { width: 32px; height: 32px; border-radius: 16px; cursor: grabbing; }
+#face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+}
+#pill.drag #face { opacity: 1; transition-delay: .1s; }
+#pill.drag .eye { animation: blink 3.4s infinite; }
+#pill.drag #idle { opacity: 0; transition-delay: 0s; }
+.eye {
+  width: 6px;
+  height: 9px;
+  border-radius: 2.5px;   /* square-ish, but every edge rounded */
+  background: #fff;
+  translate: var(--lx, 0px) var(--ly, 0px);
+  transition: translate .12s ease-out;
+
+}
+@keyframes blink {
+  0%, 90%, 100% { scale: 1 1; }
+  94% { scale: 1 .12; }
+}
+#ask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+  transition: opacity .2s, filter .2s;
+}
+#pill.ask #ask { opacity: 1; filter: none; pointer-events: auto; transition-delay: .04s; }
+#ask .ic { width: 20px; height: 20px; }
+#ask-input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 14px; outline: none; }
+#ask-input::placeholder { color: rgba(255, 255, 255, .45); }
+#ask-state { font-size: 12px; opacity: .55; white-space: nowrap; }
+#ask-state.busy::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 6px; border: 2px solid #D97757; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { rotate: 360deg; } }
+#power:hover { color: #ff6961; }
+
+#pill.alert.prompt { width: 420px; height: 132px; border-radius: 30px; }
+#pill[data-kind="prompt"]  { --accent: #ff9f0a; }
+#pill[data-kind="bt"]      { --accent: #30d158; }
+
+/* [icon] [title / body / sub], then action buttons on their own line */
+#alert {
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  column-gap: 14px;
+  row-gap: 10px;
+  padding: 0 22px;
+}
+#icon:empty, #actions:empty, #sub:empty { display: none; }
+#icon { flex: none; display: flex; }
+.app-logo { width: 30px; height: 30px; border-radius: 7px; }
+#text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#sub { font-size: 11px; opacity: .62; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#icon:not(:empty) + #text #title::before { display: none; } /* device alerts show the headphones instead of a dot */
+
+#actions { flex-basis: 100%; display: flex; gap: 8px; }
+.answer {
+  flex: 1;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+.answer.deny  { background: rgba(255, 255, 255, .14); }
+.answer.allow { background: #0a84ff; }
+.answer:hover { filter: brightness(1.15); }
+
+#usage { font-size: 12px; font-weight: 600; }
+#usage.ok { color: #8e8e93; }
+#usage.mid { color: #ff9f0a; }
+#usage.high { color: #ff453a; }
+
+/* idle pill extras */
+#art { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+#privacy { display: flex; gap: 4px; }
+#privacy:empty { display: none; }
+.dot.mic { background: #ff9f0a; }
+.dot.cam { background: #30d158; }
+.dot.off { background: #48484a; }
+#eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+#eq[hidden] { display: none; }
+#eq i { width: 3px; height: 100%; border-radius: 2px; background: #30d158; transform-origin: bottom; }
+#pill.idle:not(.sunk) #eq i { animation: eq .9s ease-in-out infinite; }
+#eq i:nth-child(2) { animation-delay: -.3s; }
+#eq i:nth-child(3) { animation-delay: -.6s; }
+#eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+/* now playing card on top of the panel */
+#now { display: flex; align-items: center; gap: 10px; padding: 2px 0 10px; margin-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+#now[hidden] { display: none; }
+#now-art { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
+#now-art[hidden] { display: none; }
+#now-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#now-title, #now-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#now-artist { font-size: 12px; opacity: .55; }
+.btn.media { font-size: 15px; opacity: .85; }
+
+/* Dev tab */
+#panel h4 { display: flex; align-items: center; justify-content: space-between; }
+
+/* Tools tab */
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font: inherit;
+  outline: none;
+  resize: none;
+}
+.field:focus { border-color: #0a84ff; }
+#standup-notes::-webkit-scrollbar { width: 6px; }
+#standup-notes::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, .18); }
+#panel::-webkit-scrollbar { width: 6px; }
+#panel::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, .18); }
+#panel::-webkit-scrollbar-track { background: transparent; }
+#title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title::before {
+  content: "";
+  display: inline-block;
+  width: 8px; height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+#body { opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#panel {
+  width: 440px;
+  max-height: 420px;
+  box-sizing: border-box;
+  padding: 12px 18px 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+#panel h4 {
+  margin: 6px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  opacity: .62;
+}
+#panel ul { list-style: none; margin: 0 0 6px; padding: 0; }
+#panel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+}
+#panel li:hover { background: rgba(255, 255, 255, .08); }
+#panel li.empty { opacity: .62; }
+
+#panel li.folder { padding: 6px 0 0; margin: 0; font-size: 11px; opacity: .62; }
+#panel li.folder:hover { background: none; }
+.row { display: flex; align-items: center; gap: 8px; }
+
+.bar { height: 3px; margin: 6px 0 3px 15px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 2px; background: #0a84ff; transition: width .6s var(--spring, ease-out); }
+.bar.done i    { background: #30d158; }
+.bar.waiting i { background: #ff9f0a; }
+.bar.failed i  { background: #ff453a; }
+.step { margin-left: 15px; font-size: 12px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel li.empty:hover { background: none; }
+
+#task-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font: inherit;
+  outline: none;
+}
+#task-input:focus { border-color: #0a84ff; }
+#hint { margin: 5px 2px 8px; font-size: 11px; opacity: .62; }
+
+.stage {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .07);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.stage b { font-size: 11px; opacity: .6; }
+.stage.on { background: rgba(255, 255, 255, .18); }
+.stage.drop { background: rgba(10, 132, 255, .35); }
+
+.stage.on b { opacity: 1; }
+
+/* one color per stage, reused by task dots */
+.dot.planning    { background: #8e8e93; }
+.dot.development { background: #0a84ff; }
+.dot.staging     { background: #bf5af2; }
+.dot.blocked     { background: #ff453a; }
+.dot.pending     { background: #ff9f0a; }
+.dot.completed   { background: #30d158; }
+
+.grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { opacity: .62; font-size: 12px; flex: none; }
+
+.chip {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, .12);
+}
+.chip.working  { background: rgba(10, 132, 255, .25); color: #64aaff; }
+.chip.done     { background: rgba(48, 209, 88, .22); color: #4cd964; }
+.chip.waiting  { background: rgba(255, 159, 10, .22); color: #ffb340; }
+.chip.failed   { background: rgba(255, 69, 58, .22); color: #ff6961; }
+.chip.create, .chip.open, .chip.merged, .chip.deployed { background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); } /* same colours as the rows */
+.repo { font-size: 12px; opacity: .62; }
+#panel li.feature { padding-top: 10px; font-size: 12px; font-weight: 600; opacity: .8; }
+
+.btn {
+  flex: none;
+  border: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  opacity: .55;
+  cursor: pointer;
+}
+.btn:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+
+/* Respect Windows "Animation effects: off": shape changes snap instead of springing, nothing loops. */
+@media (prefers-reduced-motion: reduce) {
+  #pill { transition-duration: 1ms; }
+  .dot.working, #eq i, .eye, #ask-state.busy::after { animation: none; }
+}
+
+/* ===================== Polish layer (UI Pro Max: minimal Swiss, dark developer tool) =====================
+   Pure black island like Apple's; inside it, layered surfaces, hairlines, tabular numbers and soft motion. */
+:root {
+  --fg: #f5f5f7;
+  --muted: #a1a1aa;          /* secondary text, about 7:1 on black */
+  --surface-1: rgba(255, 255, 255, .045);
+  --surface-2: rgba(255, 255, 255, .08);
+  --hairline: rgba(255, 255, 255, .08);
+  --accent: #30d158;
+  --ring: rgba(10, 132, 255, .9);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace; /* ships with Windows 11 */
+}
+
+/* Depth: a hairline catches light on the edge and a deeper soft shadow lifts the island off the screen. */
+#pill {
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--hairline), 0 10px 30px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+/* Alerts carry a faint ring in their status colour. */
+#pill.alert { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 30px rgba(0, 0, 0, .45); }
+
+/* Numbers that tick keep their width, so the pill does not jitter. */
+#clock, #usage, #meet-in, .meta, .stage b, .chip, #standup-status { font-variant-numeric: tabular-nums; }
+
+/* Code-ish values (repo names, PR numbers, branches) in the system mono. */
+.repo { font-family: var(--mono); font-size: 12px; letter-spacing: -.1px; }
+
+/* Secondary text uses one muted colour instead of scattered opacities. */
+.meta, .repo, #sub, #hint, .hint-small, #panel h4, #panel li.folder, #panel li.empty, #now-artist { color: var(--muted); opacity: 1; }
+
+/* Rows: soft hover surface, smooth 180ms, pointer on everything clickable. */
+#panel li { transition: background-color .18s var(--ease-out); }
+#panel li:hover { background: var(--surface-1); }
+button, .stage, .tab { cursor: pointer; }
+.btn, .tab, .stage, .answer { transition: background-color .18s var(--ease-out), opacity .18s var(--ease-out), color .18s var(--ease-out); }
+
+/* Chips and stage tiles sit on layered surfaces with a hairline. */
+.stage { background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline); }
+.stage:hover:hover { background: var(--surface-2); }
+.field { background: var(--surface-1); border-color: var(--hairline); transition: border-color .18s var(--ease-out), background-color .18s var(--ease-out); }
+.field:focus { background: var(--surface-2); }
+
+
+/* Section headings: quieter, with a hairline above to separate groups. */
+#panel section h4:not(:first-child) { padding-top: 8px; border-top: 1px solid var(--hairline); }
+
+/* Visible keyboard focus everywhere (never removed). */
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 8px; }
+.field:focus-visible { outline: none; } /* fields show focus with their border */
+
+/* Opening the panel: rows rise in with a short stagger (only on open, see island.js). */
+@keyframes rise { from { opacity: 0; translate: 0 6px; } }
+#panel.enter li { animation: rise .32s var(--ease-out) backwards; }
+#panel.enter li:nth-child(2) { animation-delay: .03s; }
+#panel.enter li:nth-child(3) { animation-delay: .06s; }
+#panel.enter li:nth-child(4) { animation-delay: .09s; }
+#panel.enter li:nth-child(5) { animation-delay: .12s; }
+#panel.enter li:nth-child(n+6) { animation-delay: .15s; }
+
+/* The "working" pulse is a status, so it stays, but calmer. */
+@keyframes pulse { 50% { opacity: .5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #panel.enter li { animation: none; }
+}
+
+
+/* ===== Music tab: Apple Music now-playing look ===== */
+#am {
+  position: relative;
+  overflow: hidden;
+  margin: -2px -6px 0;
+  border-radius: 18px;
+  background: #1c1c1e;
+  isolation: isolate;
+}
+/* Blurred, saturated album art fills the card, darkened so white text stays readable. */
+#am-backdrop {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(42px) saturate(1.7) brightness(.62);
+  opacity: 0;
+  transition: opacity .6s ease;
+  z-index: -1;
+}
+#am.has-art #am-backdrop { opacity: 1; }
+#am::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .05) 0%, rgba(0, 0, 0, .35) 100%);
+  z-index: -1;
+}
+#am-inner { display: grid; justify-items: center; gap: 10px; padding: 18px 22px 12px; }
+
+/* The art tile: full size while playing, eases smaller when paused (Apple's signature). */
+#am-art-wrap {
+  width: 150px;
+  height: 150px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #3a3a3c, #2c2c2e);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+  scale: .8;
+  transition: scale var(--spring-ms, 500ms) var(--spring, ease-out), box-shadow .4s ease;
+}
+#am.playing #am-art-wrap { scale: 1; box-shadow: 0 20px 44px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .35); }
+#am-art { display: none; width: 100%; height: 100%; object-fit: cover; }
+#am.has-art #am-art { display: block; }
+#am-art-empty { display: grid; place-items: center; width: 100%; height: 100%; color: rgba(255, 255, 255, .35); }
+#am-art-empty .ic { width: 48px; height: 48px; }
+#am.has-art #am-art-empty { display: none; }
+
+#am-meta { justify-self: stretch; display: grid; gap: 2px; text-align: left; }
+#am-title { font-size: 15px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#am-artist { font-size: 13px; color: rgba(255, 255, 255, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Scrubber: thin bar that thickens under the pointer, elapsed and remaining time below. */
+#am-scrub { justify-self: stretch; }
+#am-scrub[hidden] { display: none; }
+#am-track {
+  position: relative;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .22);
+  overflow: hidden;
+  cursor: pointer;
+  transition: height .18s ease;
+}
+#am-track:hover { height: 8px; }
+#am-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(255, 255, 255, .82); border-radius: inherit; transition: width .45s linear; }
+#am-times { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .5); font-variant-numeric: tabular-nums; }
+
+/* Transport: filled glyphs, no chrome; a soft disc and a squeeze on press. */
+#am-controls { display: flex; align-items: center; justify-content: center; gap: 34px; padding: 2px 0 4px; }
+.am-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color .2s ease, scale .2s var(--ease-out);
+}
+.am-btn .ic { width: 26px; height: 26px; }
+.am-btn.big .ic { width: 36px; height: 36px; }
+.am-btn:hover { background: rgba(255, 255, 255, .1); }
+.am-btn:active { scale: .86; background: rgba(255, 255, 255, .16); }
+#am-source { font-size: 10.5px; color: rgba(255, 255, 255, .4); letter-spacing: .3px; }
+#am-source:empty { display: none; }
+#now { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #am-art-wrap { transition: none; } }
+
+/* ===================== Layout: named places, sized by what is in them =====================
+   Tabs and the bottom bar stay put; only #view scrolls. 12px is the smallest text. */
+#pill.panel { width: 480px; border-radius: 28px; }
+#panel {
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-height: 480px;   /* as tall as its content; island.js never shrinks it under the mouse */
+  padding: 14px 18px 0;
+  overflow: hidden;
+}
+#view { flex: 0 1 auto; min-height: 0; margin: 0 -10px 0 -8px; padding: 2px 10px 14px 8px; overflow: hidden auto; }
+#view::-webkit-scrollbar { width: 6px; }
+#view::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, .2); }
+#tabs, #base { flex: none; }
+
+#tabs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; width: 444px; margin: 0 auto 10px; }
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 0 7px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+.tab .ic { width: 18px; height: 18px; }
+.tab:hover { color: var(--fg); background: var(--surface-1); }
+.tab.on { color: var(--fg); background: var(--surface-2); font-weight: 600; }
+
+#foot { display: flex; align-items: center; gap: 4px; margin: 0 -8px; padding: 6px 0 9px; border-top: 1px solid var(--hairline); }
+#foot button { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 9px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 12px; }
+#foot button:hover { color: var(--fg); background: var(--surface-2); }
+#share-hide { margin-right: auto; }
+#share-hide.on { color: #4cd964; }
+#power:hover { color: #ff6961 !important; }
+
+/* Breathing room. Headings are plain words, spacing does the separating. */
+#panel h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
+#panel section h4:not(:first-child) { margin-top: 16px; padding-top: 0; border-top: 0; }
+#panel li { padding: 8px; }
+#panel li.empty { padding: 6px 8px; }
+.answer.allow { background: #0a66d6; }
+#panel h4 .btn { font-weight: 400; opacity: 1; color: var(--muted); }
+.field, #task-input { min-height: 38px; padding: 8px 13px; border-radius: 12px; font-size: 13px; }
+.field::placeholder, #task-input::placeholder, #ask-input::placeholder { color: var(--muted); }
+.field.no { border-color: #ff453a; }
+.stage { min-height: 32px; padding: 4px 11px; border-radius: 10px; font-size: 12.5px; }
+.stage b, .chip, #sub, .meta { font-size: 12px; }
+#hint, .hint-small, #panel li.folder, #am-times, #am-source { font-size: 12px; }
+#hint { margin: 8px 2px 0; }
+#hint:empty { display: none; }
+#am { margin: 0 -2px; }
+#am-inner { gap: 8px; padding: 14px 22px 8px; }
+#am-art-wrap { width: 112px; height: 112px; }
+#am-controls { padding: 0; }
+
+/* Apps */
+.tile-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; transition: scale .12s; }
+.tile-ic .ic { width: 21px; height: 21px; }
+.tile-ic img { display: none; width: 36px; height: 36px; }
+.tile-ic b { font-size: 18px; }
+.tile.has-icon .tile-ic img { display: block; }
+.tile.has-icon .tile-ic b { display: none; }
+
+/* A dot in the pill the whole time hands-free is on. Blue means your words are being typed. */
+.dot.hands { background: #30d158; }
+.dot.hands[hidden] { display: none; }
+.dot.hands.typing { background: #0a84ff; }
+#pill.idle .dot.hands { width: 8px; height: 8px; }
+
+/* ===================== Fixes from the design critique and motion review ===================== */
+/* Press answers at once, on every button. */
+button { transition: background-color .18s var(--ease-out), color .18s var(--ease-out), scale .16s var(--ease-out); }
+button:active:not(:disabled) { scale: .97; transition-duration: 0s; }
+button:disabled { opacity: .45; cursor: default; }
+#pill.dropped { transition-duration: var(--spring-drop-ms); transition-timing-function: var(--spring-drop); }
+
+#undo { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 -8px 6px; padding: 5px 6px 5px 12px; border-radius: 10px; background: #2c2c2e; font-size: 12.5px; }
+#undo[hidden] { display: none; }
+#undo span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#undo .btn { min-height: 28px; padding: 0 12px; opacity: 1; color: #64aaff; font-weight: 600; }
+.field-err { margin: 6px 2px 0; font-size: 12px; line-height: 1.4; color: #ff8078; }
+#sessions[hidden], #earlier[hidden] { display: none; }
+
+/* Row buttons: 28px targets, readable at rest. */
+#panel .btn { min-height: 28px; opacity: 1; color: var(--muted); }
+#panel .btn:hover { color: var(--fg); }
+.btn.x { display: grid; place-items: center; width: 28px; padding: 0; }
+.btn.media { display: grid; place-items: center; width: 32px; min-height: 32px; padding: 0; }
+.btn.media .ic { width: 17px; height: 17px; }
+#panel #undo .btn { color: #64aaff; }
+
+.chat-user { background: #0a66d6; }
+.chat-bot.copied { box-shadow: inset 0 0 0 1px #30d158; }
+.chat-bot.copied::after { content: "Copied"; display: block; margin-top: 4px; font-size: 12px; color: #4cd964; }
+#am-times, #am-source { color: rgba(255, 255, 255, .72); }
+#am-artist { color: rgba(255, 255, 255, .75); }
+
+/* Seek bar: thin to look at, 20px to grab; exact while held. */
+#am-track { overflow: visible; touch-action: none; }
+#am-track::before { content: ""; position: absolute; inset: -8px 0; }
+#am-track { transition: height .18s ease, margin .18s ease; }
+#am-track:hover, #am-track.held { height: 8px; margin: -2px 0; } /* thicker both ways, so nothing below moves */
+#am-track.held #am-fill { transition: none; }
+
+/* Typing a command: the pill itself shows the focus. */
+#pill.ask:has(#ask-input:focus) { box-shadow: inset 0 0 0 1px rgba(10, 132, 255, .7), 0 10px 30px rgba(0, 0, 0, .45); }
+
+#panel li:has(.btn) { padding-top: 3px; padding-bottom: 3px; }
+::selection { background: rgba(10, 132, 255, .55); }
+input, textarea { caret-color: #64aaff; }
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) { scale: 1; }
+  #pill.dropped { transition-duration: 1ms; }
+  .chat-bot.wait { animation: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted: #d1d1d6; --hairline: rgba(255, 255, 255, .4); }
+}
+
+/* ===================== Task board, pull requests, bottom bar ===================== */
+/* The pill sits at --ax inside the window (set by main) and slides just enough to stay inside it when it opens. */
+#pill { --half: 70px; left: clamp(var(--half) + 6px, var(--ax, 50%), 100% - var(--half) - 6px); transition-property: width, height, border-radius, translate, left; }
+#pill.alert { --half: 210px; }
+#pill.ask { --half: 260px; }
+#pill.panel { --half: 240px; }
+#pill.drag { left: var(--ax, 50%); transition-property: width, height, border-radius, translate; }
+#panel { left: 50%; translate: -50% 0; padding: 10px 16px 0; }
+body.tall #panel { height: 480px; }
+body.tall #view { flex-grow: 1; }
+/* Docked left or right: beside its own spot; the panel opens from the top there and grows down. */
+#pill { --vhalf: 40px; }
+#pill.alert { --vhalf: 66px; }
+#pill.ask:has(#ask.stacked) { --vhalf: calc(36px + var(--picks) * 20px); }
+body:is([data-dock="left"], [data-dock="right"]) #pill { top: clamp(var(--vhalf) + 6px, var(--ay, 50%), 100% - var(--vhalf) - 6px); transition-property: width, height, border-radius, translate, top; }
+body:is([data-dock="left"], [data-dock="right"]) #pill.panel { top: 6px; translate: 0 0; }
+.tab { gap: 3px; padding: 6px 0; }
+#view { padding-bottom: 8px; }
+#panel section h4:not(:first-child) { margin-top: 10px; }
+#panel h4 { margin-bottom: 5px; }
+
+/* Bottom bar: what is playing on the left, the three controls on the right. */
+#base { display: flex; align-items: center; gap: 6px; margin: 0 -6px; padding: 5px 0 7px; border-top: 1px solid var(--hairline); }
+#now { flex: 1; min-width: 0; gap: 8px; margin: 0; padding: 0 0 0 4px; border: 0; }
+#now-art { width: 30px; height: 30px; border-radius: 7px; }
+#now-title, #now-artist { font-size: 12px; line-height: 1.3; }
+.on-music #now { display: none; }
+#foot { flex: 1; margin: 0; padding: 0; border: 0; }
+#base:has(#now:not([hidden])) #foot { flex: none; }
+#base:has(#now:not([hidden])) #share-hide span { display: none; }
+.on-music #base #foot { flex: 1 !important; }
+.on-music #base #share-hide span { display: inline !important; }
+
+#hint { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Tasks: one row per task, with its place on the line in the stage's colour. */
+.planning { --c: #c9c3b6; } .development { --c: #5ea6ff; } .staging { --c: #bd97ff; }
+.blocked { --c: #ff7466; } .pending { --c: #ffbd42; } .completed { --c: #55d98a; }
+#task-input { margin-bottom: 4px; }
+#panel #lanes ul { margin: 0; }
+#panel li.task { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 -6px; padding: 0 0 0 6px; border-radius: 9px; border-top: 1px solid var(--hairline); }
+#panel li.task:first-child { border-top-color: transparent; }
+#panel li.task:hover { background: #17191d; }
+#panel li.task:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.task-words { flex: 1; min-width: 0; }
+.task-words > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-words b { font-weight: 550; }
+.task-words span { font-size: 12px; color: var(--c); font-variant-numeric: tabular-nums; }
+.task-line { display: flex; flex: none; }
+#panel .task-line button { position: relative; width: 24px; min-width: 0; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.task-line button::after { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #43474f; translate: -50% -50%; }
+.task-line button + button::before { content: ""; position: absolute; left: -12px; top: calc(50% - 1px); width: 24px; height: 2px; background: #43474f; }
+.task-line .on::after, .task-line button.on + .on::before { background: var(--c); }
+.task-line .at::after { width: 15px; height: 15px; }
+.task-line button:hover::after { box-shadow: 0 0 0 3px #ffffff59; }
+#panel .task .btn { flex: none; width: 26px; min-width: 0; min-height: 28px; padding: 0; color: rgba(255, 255, 255, .8); }
+.task .block::before { content: ""; display: block; box-sizing: border-box; width: 14px; height: 14px; margin: auto; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; rotate: 45deg; }
+#panel .task .block[aria-pressed="true"] { color: var(--c); }
+.done-fold summary { padding: 9px 0 7px; font-size: 13px; color: var(--muted); cursor: pointer; border-top: 1px solid var(--hairline); }
+.task.new { animation: landed .9s var(--ease-out); }
+@keyframes landed { from { box-shadow: 0 0 0 3px #fff; } to { box-shadow: 0 0 0 3px transparent; } }
+
+
+/* Pull requests: logo, repo, and four steps that fill up. */
+.pr.create, .chip.create { --c: #c9c3b6; } .pr.open, .chip.open { --c: #5ea6ff; }
+.pr.merged, .chip.merged { --c: #bd97ff; } .pr.deployed, .chip.deployed { --c: #55d98a; }
+.pr-summary .chip { background: color-mix(in srgb, var(--c) 24%, #000); color: var(--c); }
+.pr-summary .checked { margin-left: auto; }
+#panel li.feature { padding: 7px 0 2px; font-size: 13px; color: var(--fg); opacity: 1; border-top: 1px solid var(--hairline); border-radius: 0; }
+#panel li.feature > :last-child { color: var(--muted); font-weight: 400; font-size: 12px; }
+#panel li.pr { gap: 0; margin: 0 -6px; padding: 0 2px 0 0; border-radius: 11px; }
+.pr-main { flex: 1; min-width: 0; display: grid; grid-template-columns: 30px 1fr 112px; gap: 10px; align-items: center; padding: 4px 6px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; text-align: left; }
+.host { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; }
+.host.bitbucket { background: #0b57d0; color: #fff; }
+.host.github { background: #f2f2f0; color: #15171a; }
+.host .ic { width: 18px; height: 18px; }
+.pr-words { min-width: 0; }
+.pr-words > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-words b { font-weight: 600; }
+.pr-words span { font-size: 12px; color: var(--muted); }
+.pr-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.pr-track b { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--c, var(--muted)); }
+.pr-track i { height: 6px; border-radius: 3px; background: #2b2e34; }
+.pr-track i.on { background: var(--c); }
+@media (prefers-reduced-motion: reduce) { .task.new { animation: none; } }
