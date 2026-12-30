@@ -2,6 +2,20 @@
 
 A small always-on-top island for Windows, in the style of Apple's Dynamic Island. It sits at the edge of the screen, opens when you move the mouse over it, and lets clicks pass through around it.
 
+## Screenshots
+
+All names and numbers in these pictures are made up.
+
+| | |
+|---|---|
+| <img src="docs/claude.png" width="400" alt="Claude tab: running chats, usage limits and tokens per hour"> | <img src="docs/ask.png" width="400" alt="Ask Claude: a small chat with a model and effort menu"> |
+| <img src="docs/work.png" width="400" alt="Work tab: next meeting, standup and a map of local services"> | <img src="docs/github.png" width="400" alt="Work tab: GitHub contributions"> |
+| <img src="docs/prs.png" width="400" alt="PRs tab: pull requests grouped by feature"> | <img src="docs/tasks.png" width="400" alt="Tasks tab: each task with its stage"> |
+| <img src="docs/apps.png" width="400" alt="Apps tab: last app, VPN and favourites"> | <img src="docs/notes.png" width="400" alt="Notes tab: a reminder counting down"> |
+| <img src="docs/voice.png" width="400" alt="Voice tab: hands-free and spoken commands"> | <img src="docs/music.png" width="400" alt="Music tab: the song playing now"> |
+
+## Tabs
+
 | Tab | What it does |
 |---|---|
 | Claude | Running and earlier Claude Code chats, usage limits, permission questions, and a small chat with a model and effort menu |
