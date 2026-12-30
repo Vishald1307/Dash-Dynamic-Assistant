@@ -2,7 +2,7 @@
 
 A small always-on-top island for Windows, in the style of Apple's Dynamic Island. It sits at the edge of the screen, opens when you move the mouse over it, and lets clicks pass through around it.
 
-## Screenshots
+## Product
 
 All names and numbers in these pictures are made up.
 
